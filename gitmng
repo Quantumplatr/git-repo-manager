@@ -1,0 +1,161 @@
+#!/usr/bin/env bash
+#
+# Tool for finding and managing local git repos
+#
+# 2026 Edition
+#
+# Author: Ethan Christensen
+# Date: 2026-12-16
+
+find-repos() {
+	find "$1" -name .git -type d
+}
+
+usage() {
+	local IFS=
+	cat <<-EOF
+		Usage
+		  gitmng [opts]
+		  gitmng [command] [opts] [directories]
+
+		Commands:
+	ahead		List all local branches that are ahead of their remotes (latest commit shown)
+		  list		List git repos in the given directories
+		  status	Show status of git repos in the given directories
+
+		Options:
+		  -h		print this message
+	EOF
+}
+
+ahead() {
+	if ! [[ -d $1 ]]; then
+		echo "FAILED: '$1' is not a directory"
+		return 1
+	fi
+
+	while read -r dir; do
+		dir=$(dirname "$dir")
+		echo "$dir"
+		git -P -C "$dir" log --branches --oneline --not --remotes --simplify-by-decoration
+		echo
+
+	done < <(find-repos "$1")
+}
+
+command-ahead() {
+	if [[ $# == 0 ]]; then
+		ahead .
+	else
+		# TODO: track errors? return 1 if any failed?
+		# return number of fails?
+		for dir in $@; do
+			ahead "$dir"
+		done
+	fi
+}
+
+list() {
+	if ! [[ -d $1 ]]; then
+		echo "FAILED: '$1' is not a directory"
+		return 1
+	fi
+
+	find-repos "$1" | xargs -I{} dirname {}
+}
+
+command-list() {
+	if [[ $# == 0 ]]; then
+		list .
+	else
+		# TODO: track errors? return 1 if any failed?
+		# return number of fails?
+		for dir in $@; do
+			list "$dir"
+		done
+	fi
+}
+
+status() {
+	if ! [[ -d $1 ]]; then
+		echo "FAILED: '$1' is not a directory"
+		return 1
+	fi
+
+	while read -r dir; do
+		dir=$(dirname "$dir")
+		echo "$dir"
+		git -P -C "$dir" status -s -b
+		echo
+
+	done < <(find-repos "$1")
+}
+
+command-status() {
+	if [[ $# == 0 ]]; then
+		status .
+	else
+		# TODO: track errors? return 1 if any failed?
+		# return number of fails?
+		for dir in $@; do
+			status "$dir"
+		done
+	fi
+}
+
+main() {
+	local OPTIND OPTARG opt
+
+	# Process args
+	while getopts 'hvc:' opt; do
+		case "$opt" in
+		h)
+			usage
+			exit 0
+			;;
+		v) ;;
+		c) ;;
+		*)
+			usage >&2
+			exit 1
+			;;
+		esac
+	done
+
+	# Missing a command
+	if [[ $# == 0 ]]; then
+		echo 'No command supplied'
+		echo '-----'
+		usage
+		return 1
+	fi
+
+	# Apply command
+	local command
+	command=$1
+	shift
+
+	case "$command" in
+	ahead | \
+		list | \
+		status)
+		"command-$command" "$@"
+		;;
+	*)
+		echo "Invalid command" >&2
+		echo "-----"
+		usage >&2
+		exit 1
+		;;
+	esac
+
+	# # Skip past now-used options
+	# shift $(($OPTIND - 1))
+	#
+	# for dir in $@; do
+	# 	search "$dir"
+	# done
+}
+
+# Run main with all given args
+main "$@"
