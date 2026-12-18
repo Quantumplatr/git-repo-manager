@@ -20,7 +20,8 @@ usage() {
 
 		Commands:
 		  ahead		List all local branches that are ahead of their remotes (latest commit shown)
-		  list		List git repos in the given directories
+		  help | h	Show this usage message
+		  list | ls	List git repos in the given directories
 		  status	Show status of git repos in the given directories
 
 		Options:
@@ -136,10 +137,17 @@ main() {
 	shift
 
 	case "$command" in
-	ahead | \
-		list | \
-		status)
-		"command-$command" "$@"
+	ahead)
+		command-ahead "$@"
+		;;
+	help | h)
+		usage
+		;;
+	list | ls)
+		command-list "$@"
+		;;
+	status)
+		command-status "$@"
 		;;
 	*)
 		echo "Invalid command" >&2
