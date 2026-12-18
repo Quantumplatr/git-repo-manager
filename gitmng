@@ -109,14 +109,14 @@ command-ahead() {
 			;;
 		esac
 	done
-	shift $(($OPTIND - 1))
+	shift $(( OPTIND - 1 ))
 
 	if [[ $# == 0 ]]; then
 		ahead .
 	else
 		# TODO: track errors? return 1 if any failed?
 		# return number of fails?
-		for dir in $@; do
+		for dir in "$@"; do
 			ahead "$dir"
 		done
 	fi
@@ -137,7 +137,7 @@ command-list() {
 	else
 		# TODO: track errors? return 1 if any failed?
 		# return number of fails?
-		for dir in $@; do
+		for dir in "$@"; do
 			list "$dir"
 		done
 	fi
@@ -164,7 +164,7 @@ command-status() {
 	else
 		# TODO: track errors? return 1 if any failed?
 		# return number of fails?
-		for dir in $@; do
+		for dir in "$@"; do
 			status "$dir"
 		done
 	fi
