@@ -25,7 +25,7 @@ usage() {
 		  status	Show status of git repos in the given directories
 
 		Options:
-		  -h		print this message
+		  -h		Print this message
 	EOF
 }
 
@@ -35,16 +35,68 @@ ahead() {
 		return 1
 	fi
 
+	local RES
+
+	git-cmd() {
+		git -P -C "$dir" log --branches --oneline --not --remotes --simplify-by-decoration
+	}
+
 	while read -r dir; do
 		dir=$(dirname "$dir")
-		echo "$dir"
-		git -P -C "$dir" log --branches --oneline --not --remotes --simplify-by-decoration
-		echo
+		if [[ ! $SILENT ]]; then
+			echo "$dir"
+			git-cmd # Run outside of command substitution to preserve tty
+			echo
+		else
+			RES=$(git-cmd)
+			if [[ -n $RES ]]; then
+				echo "$dir"
+				echo "$RES" # TODO: figure out how to preserve color from git out
+			fi
+		fi
+
 
 	done < <(find-repos "$1")
 }
 
 command-ahead() {
+	usage() {
+		local IFS=
+		cat <<-EOF
+			Usage
+			  gitmng ahead [opts]
+
+			Examples
+			  gitmng ahead ~/github ~/Documents
+
+			Options:
+			  -h		Print this message
+			  -s		Do not output any repos that are not ahead
+		EOF
+	}
+
+	local SILENT
+	local OPTIND OPTARG opt
+
+	SILENT= # False by default
+
+	while getopts 'hs' opt; do
+		case "$opt" in
+		h)
+			usage
+			return 0
+			;;
+		s)
+			SILENT=0
+			;;
+		*)
+			usage
+			exit 1
+			;;
+		esac
+	done
+	shift $(($OPTIND - 1))
+
 	if [[ $# == 0 ]]; then
 		ahead .
 	else
