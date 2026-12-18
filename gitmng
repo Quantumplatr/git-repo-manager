@@ -8,7 +8,7 @@
 # Date: 2026-12-16
 
 find-repos() {
-	find "$1" -name .git -type d
+	find "$1" -name .git -type d -prune
 }
 
 usage() {
