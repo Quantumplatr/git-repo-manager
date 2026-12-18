@@ -14,6 +14,10 @@ A CLI tool to help manage local git repos.
 - [ ] install script
   - [x] Simple install
   - [ ] Other OSes
+    - Refs:
+      - Zoxide install script
+- [ ] Zoxide-like tracking. If a git repo is `cd`'d into, remember it.
+  - [ ] List vs search. Distinguish between actions on known repos vs searching for repos.
 
 ## Install
 
