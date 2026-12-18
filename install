@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+
+ln gitmng /usr/local/bin/gitmng
