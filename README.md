@@ -11,6 +11,9 @@ A CLI tool to help manage local git repos.
   - [ ] old: filter by date
   - [ ] interactive: y/n for each option
   - [ ] dry run: don't change, but indicate what would be pruned
+- [ ] Return codes
+  - e.g. return 1 if `gitmng ahead` finds any repos that are ahead. 0 otherwise
+  - Intention is to report whether or not everything is pushed
 - [ ] install script
   - [x] Simple install
   - [ ] Other OSes
