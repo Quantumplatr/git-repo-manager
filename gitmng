@@ -19,7 +19,7 @@ usage() {
 		  gitmng [command] [opts] [directories]
 
 		Commands:
-	ahead		List all local branches that are ahead of their remotes (latest commit shown)
+		  ahead		List all local branches that are ahead of their remotes (latest commit shown)
 		  list		List git repos in the given directories
 		  status	Show status of git repos in the given directories
 
